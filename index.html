@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KMM Daerah</title>
   <link rel="icon" type="image/jpeg" href="logokmm.jpeg" />
-  
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
@@ -27,37 +27,10 @@
           }
         }
       }
-    }
+    };
   </script>
-  <style>
-    body {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-    input, textarea, select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-    }
-    body.devtools-open #main-wrapper {
-      filter: blur(18px);
-      pointer-events: none;
-    }
-  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-800 selection:text-white">
-
-  <!-- Peringatan DevTools -->
-  <div id="devtools-warning" class="hidden fixed inset-0 z-[9999] bg-emerald-950/95 text-white flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mb-4">
-      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-    </div>
-    <h2 class="text-2xl font-bold mb-2">Akses Inspeksi Dibatasi</h2>
-    <p class="text-slate-300 max-w-md text-sm">Demi menjaga keamanan data KMM Daerah, silakan tutup Developer Tools.</p>
-  </div>
 
   <div id="main-wrapper" class="transition-all duration-300">
     <!-- NAVBAR -->
@@ -65,7 +38,6 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 md:h-20">
           <div id="secret-admin-trigger" class="flex items-center gap-3.5 cursor-pointer group">
-            <!-- Logo KMM Tanpa Kotak (Langsung Gambar Transparan/Clean) -->
             <img src="logokmm.jpeg" alt="Logo KMM" class="w-11 h-11 md:w-12 md:h-12 object-contain drop-shadow-md group-hover:scale-105 transition-transform" />
             <div>
               <span class="font-bold text-lg md:text-xl tracking-tight block leading-none">KMM DAERAH</span>
@@ -86,7 +58,7 @@
 
           <!-- Mobile Hamburger -->
           <div class="xl:hidden">
-            <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800 focus:outline-none">
+            <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800 focus:outline-none">
               <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
@@ -115,10 +87,10 @@
           <div class="lg:col-span-7 space-y-6">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-800/80 border border-emerald-700 text-amber-300 text-xs font-semibold tracking-wide">
               <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              SISTEM INFORMASI & KOORDINASI TERPADU
+              SISTEM INFORMASI &amp; KOORDINASI TERPADU
             </div>
             <h1 id="hero-title-trigger" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight cursor-pointer">
-              Sinergi Kepengurusan <span class="text-amber-400">KMM Daerah</span> yang Tertib & Amanah
+              Sinergi Kepengurusan <span class="text-amber-400">KMM Daerah</span> yang Tertib &amp; Amanah
             </h1>
             <p class="text-emerald-100/90 text-base sm:text-lg max-w-2xl leading-relaxed">
               Pusat informasi resmi susunan pengurus, dapukan, tupoksi, agenda kegiatan, jadwal piket bulanan, panitia kecil, serta tautan monitoring.
@@ -139,12 +111,12 @@
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-2xl space-y-6">
               <div class="flex items-center justify-between border-b border-white/10 pb-4">
                 <h2 class="font-bold text-lg text-amber-300">Ringkasan Data Aktif</h2>
-                <button onclick="fetchAllData()" title="Muat Ulang" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-emerald-100 transition flex items-center gap-1.5">
+                <button type="button" onclick="fetchAllData()" title="Muat Ulang" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-emerald-100 transition flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   Refresh
                 </button>
               </div>
-              
+
               <div class="grid grid-cols-2 gap-4">
                 <div class="bg-emerald-950/60 p-4 rounded-xl border border-emerald-800/60">
                   <p class="text-xs text-emerald-300 font-medium">Pengurus</p>
@@ -228,14 +200,14 @@
     <section id="agenda" class="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Jadwal & Program</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Jadwal &amp; Program</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Agenda Kegiatan KMM</h2>
           <p class="text-slate-600 text-sm mt-1">Kalender kegiatan rutin maupun insidental KMM Daerah.</p>
         </div>
         <div class="flex gap-2">
-          <button onclick="filterAgenda('all')" class="agenda-filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition" data-filter="all">Semua</button>
-          <button onclick="filterAgenda('upcoming')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="upcoming">Mendatang</button>
-          <button onclick="filterAgenda('past')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="past">Selesai</button>
+          <button type="button" onclick="filterAgenda('all')" class="agenda-filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition" data-filter="all">Semua</button>
+          <button type="button" onclick="filterAgenda('upcoming')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="upcoming">Mendatang</button>
+          <button type="button" onclick="filterAgenda('past')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="past">Selesai</button>
         </div>
       </div>
       <div id="agenda-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -247,15 +219,15 @@
     <section id="piket" class="py-16 md:py-20 bg-slate-100/80 border-y border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-10">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Piket & Tugas</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Jadwal & Tupoksi Piket Kesekretariatan</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Piket &amp; Tugas</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Jadwal &amp; Tupoksi Piket Kesekretariatan</h2>
           <p class="text-slate-600 text-sm mt-1">Pedoman tugas piket serta jadwal penanggung jawab per periode bulan.</p>
         </div>
 
         <div class="mb-12">
           <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>
-            Tupoksi & Panduan Tugas Piket
+            Tupoksi &amp; Panduan Tugas Piket
           </h3>
           <div id="tupoksi-piket-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="col-span-full py-6 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">Memuat panduan tupoksi piket...</div>
@@ -290,8 +262,8 @@
     <section id="monitoring" class="py-16 md:py-20 bg-emerald-950 text-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mx-auto text-center mb-12">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-950 bg-amber-400 px-3 py-1 rounded-full">Evaluasi & Tautan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">Monitoring Kegiatan & Musyawarah</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-950 bg-amber-400 px-3 py-1 rounded-full">Evaluasi &amp; Tautan</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">Monitoring Kegiatan &amp; Musyawarah</h2>
           <p class="text-emerald-200/80 text-sm mt-1">Akses langsung tautan presensi, notulensi, dan lembar monitoring KMM Daerah.</p>
         </div>
 
@@ -313,7 +285,7 @@
   <!-- MODAL LOGIN ADMIN -->
   <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 relative">
-      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+      <button type="button" onclick="closeLoginModal()" aria-label="Tutup modal login" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
       <div class="w-12 h-12 rounded-xl bg-emerald-900 text-amber-400 flex items-center justify-center mb-4">
@@ -321,7 +293,7 @@
       </div>
       <h3 class="text-lg font-bold text-slate-900">Otentikasi Pengurus Admin</h3>
       <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan PIN Admin yang terdaftar pada sistem Spreadsheet.</p>
-      
+
       <form id="admin-login-form" class="space-y-4">
         <div>
           <input type="password" id="admin-pin-input" required placeholder="PIN Admin..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center tracking-widest font-bold text-lg focus:ring-2 focus:ring-emerald-700 outline-none" />
@@ -343,8 +315,8 @@
           <h3 class="font-bold text-base sm:text-lg">Manajemen Data KMM Daerah</h3>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition">Keluar</button>
-          <button onclick="closeAdminPanel()" class="p-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white">
+          <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition">Keluar</button>
+          <button type="button" onclick="closeAdminPanel()" aria-label="Tutup panel admin" class="p-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -352,13 +324,13 @@
 
       <!-- Tab CRUD -->
       <div class="border-b border-slate-200 bg-slate-50 px-6 flex overflow-x-auto gap-4">
-        <button onclick="switchAdminTab('Pengurus')" class="admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap" data-tab="Pengurus">Pengurus</button>
-        <button onclick="switchAdminTab('Tupoksi')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Tupoksi">Tupoksi</button>
-        <button onclick="switchAdminTab('Agenda')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Agenda">Agenda</button>
-        <button onclick="switchAdminTab('Piket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Piket">Jadwal Bulanan</button>
-        <button onclick="switchAdminTab('TupoksiPiket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="TupoksiPiket">Tupoksi Piket</button>
-        <button onclick="switchAdminTab('Panitia')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Panitia">Panitia Kecil</button>
-        <button onclick="switchAdminTab('Monitoring')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Monitoring">Monitoring</button>
+        <button type="button" onclick="switchAdminTab('Pengurus')" class="admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap" data-tab="Pengurus">Pengurus</button>
+        <button type="button" onclick="switchAdminTab('Tupoksi')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Tupoksi">Tupoksi</button>
+        <button type="button" onclick="switchAdminTab('Agenda')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Agenda">Agenda</button>
+        <button type="button" onclick="switchAdminTab('Piket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Piket">Jadwal Bulanan</button>
+        <button type="button" onclick="switchAdminTab('TupoksiPiket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="TupoksiPiket">Tupoksi Piket</button>
+        <button type="button" onclick="switchAdminTab('Panitia')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Panitia">Panitia Kecil</button>
+        <button type="button" onclick="switchAdminTab('Monitoring')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Monitoring">Monitoring</button>
       </div>
 
       <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
