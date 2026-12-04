@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1EExg3G8gjwF34aboyuuoJwyb8Pjm8To8LZ-pP26jF2XjABw6ttobfQjfN4kN0Yqg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby6s8UwuHwB6gVYN8SMd5VMajjxPlLR5wHsq05wzac_hO45ia1lQHM5sF6nfVqBKuR8/exec";
 
 let appData = {
   pengurus: [],
