@@ -1,5 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmvZR_yBio0OGkVN1X3Mm3Xk54NqWLrUyWfDybdzXJicb4wANrHCIl6vevpncx7uwE/exec";
-const API_KEY = "KMM_DAERAH_SECRET_KEY_2026";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1EExg3G8gjwF34aboyuuoJwyb8Pjm8To8LZ-pP26jF2XjABw6ttobfQjfN4kN0Yqg/exec";
 
 let appData = {
   pengurus: [],
@@ -15,44 +14,26 @@ let currentAgendaFilter = "all";
 
 document.getElementById("year-now").textContent = new Date().getFullYear();
 
-// 1. KEAMANAN CLIENT-SIDE
-(function initSecurityShield() {
-  document.addEventListener("contextmenu", (e) => e.preventDefault());
+// 1. SHORTCUT AKSES ADMIN (Ctrl+Alt+M) & TRIGGER 5x KLIK
+(function initAdminTriggers() {
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.altKey && (e.key === "m" || e.key === "M")) {
       e.preventDefault();
       openAdminAccess();
-      return;
-    }
-    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) || (e.ctrlKey && ["U", "u", "S", "s"].includes(e.key))) {
-      e.preventDefault();
-      return false;
     }
   });
 
-  const warningEl = document.getElementById("devtools-warning");
-  setInterval(() => {
-    const widthDiff = window.outerWidth - window.innerWidth > 160;
-    const heightDiff = window.outerHeight - window.innerHeight > 160;
-    if ((widthDiff || heightDiff) && !sessionStorage.getItem("kmm_admin_token")) {
-      document.body.classList.add("devtools-open");
-      warningEl.classList.remove("hidden");
-    } else {
-      document.body.classList.remove("devtools-open");
-      warningEl.classList.add("hidden");
-    }
-  }, 1000);
-})();
-
-// 2. TRIGGER RAHASIA ADMIN (5x KLIK)
-(function initSecretClickTrigger() {
   let clickCount = 0;
   let clickTimer = null;
   [document.getElementById("secret-admin-trigger"), document.getElementById("hero-title-trigger")].forEach((el) => {
     if (!el) return;
     el.addEventListener("click", () => {
       clickCount++;
-      if (clickCount === 1) clickTimer = setTimeout(() => { clickCount = 0; }, 3000);
+      if (clickCount === 1) {
+        clickTimer = setTimeout(() => {
+          clickCount = 0;
+        }, 3000);
+      }
       if (clickCount >= 5) {
         clearTimeout(clickTimer);
         clickCount = 0;
@@ -62,14 +43,22 @@ document.getElementById("year-now").textContent = new Date().getFullYear();
   });
 })();
 
-// 3. FETCH DATA
+// 2. FETCH DATA PUBLIK
 async function fetchAllData() {
   try {
-    const response = await fetch(`${SCRIPT_URL}?api_key=${encodeURIComponent(API_KEY)}`);
+    const response = await fetch(SCRIPT_URL, { method: "GET", cache: "no-store" });
     const result = await response.json();
 
-    if (result.status === "success") {
-      appData = result.data;
+    if (result.status === "success" && result.data) {
+      appData = {
+        pengurus: Array.isArray(result.data.pengurus) ? result.data.pengurus : [],
+        tupoksi: Array.isArray(result.data.tupoksi) ? result.data.tupoksi : [],
+        agenda: Array.isArray(result.data.agenda) ? result.data.agenda : [],
+        piket: Array.isArray(result.data.piket) ? result.data.piket : [],
+        tupoksiPiket: Array.isArray(result.data.tupoksiPiket) ? result.data.tupoksiPiket : [],
+        panitia: Array.isArray(result.data.panitia) ? result.data.panitia : [],
+        monitoring: Array.isArray(result.data.monitoring) ? result.data.monitoring : []
+      };
       updateDashboardStats();
       populateDesaFilter();
       renderPengurus();
@@ -96,8 +85,11 @@ function updateDashboardStats() {
   document.getElementById("stat-monitoring").textContent = appData.monitoring.length;
 
   const today = new Date().toISOString().split("T")[0];
-  const upcoming = appData.agenda.filter((a) => a.Tanggal >= today).sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
+  const upcoming = appData.agenda
+    .filter((a) => String(a.Tanggal || "") >= today)
+    .sort((a, b) => String(a.Tanggal || "").localeCompare(String(b.Tanggal || "")));
   const highlightEl = document.getElementById("highlight-agenda");
+
   if (upcoming.length > 0) {
     highlightEl.textContent = `${upcoming[0].Kegiatan} (${formatTanggalIndo(upcoming[0].Tanggal)})`;
   } else if (appData.agenda.length > 0) {
@@ -124,7 +116,10 @@ function renderPengurus() {
   const filterDesa = document.getElementById("filter-desa").value;
 
   const filtered = appData.pengurus.filter((item) => {
-    const matchText = String(item.Nama).toLowerCase().includes(keyword) || String(item.Dapukan).toLowerCase().includes(keyword) || String(item.Kelompok).toLowerCase().includes(keyword);
+    const matchText =
+      String(item.Nama || "").toLowerCase().includes(keyword) ||
+      String(item.Dapukan || "").toLowerCase().includes(keyword) ||
+      String(item.Kelompok || "").toLowerCase().includes(keyword);
     const matchDesa = filterDesa === "" || item.Desa === filterDesa;
     return matchText && matchDesa;
   });
@@ -134,7 +129,9 @@ function renderPengurus() {
     return;
   }
 
-  tbody.innerHTML = filtered.map((item, index) => `
+  tbody.innerHTML = filtered
+    .map(
+      (item, index) => `
     <tr class="hover:bg-emerald-50/50 transition">
       <td class="py-3.5 px-6 text-slate-500 font-medium">${index + 1}</td>
       <td class="py-3.5 px-6 font-bold text-slate-900">${escapeHtml(item.Nama)}</td>
@@ -142,29 +139,39 @@ function renderPengurus() {
       <td class="py-3.5 px-6 text-slate-700">${escapeHtml(item.Desa)}</td>
       <td class="py-3.5 px-6 text-slate-700">${escapeHtml(item.Kelompok)}</td>
     </tr>
-  `).join("");
+  `
+    )
+    .join("");
 }
 
 document.getElementById("search-pengurus").addEventListener("input", renderPengurus);
 document.getElementById("filter-desa").addEventListener("change", renderPengurus);
 
-// Render Tupoksi Pengurus (Menggunakan Penomoran Angka 1, 2, 3...)
+// Render Tupoksi Pengurus
 function renderTupoksi() {
   const container = document.getElementById("tupoksi-container");
   if (appData.tupoksi.length === 0) {
     container.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400">Belum ada rincian tupoksi.</div>`;
     return;
   }
-  container.innerHTML = appData.tupoksi.map((item) => {
-    const lines = String(item.Tupoksi).split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
-    const listHtml = lines.map((line, idx) => `
+  container.innerHTML = appData.tupoksi
+    .map((item) => {
+      const lines = String(item.Tupoksi || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+      const listHtml = lines
+        .map(
+          (line, idx) => `
       <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed py-0.5">
         <span class="text-amber-700 font-extrabold min-w-[1.25rem]">${idx + 1}.</span>
         <span>${escapeHtml(line.replace(/^([-•*]|\d+[\.\)])\s*/, ""))}</span>
       </li>
-    `).join("");
+    `
+        )
+        .join("");
 
-    return `
+      return `
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-4">
           <div class="w-9 h-9 rounded-lg bg-emerald-900 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">📋</div>
@@ -173,13 +180,17 @@ function renderTupoksi() {
         <ol class="space-y-2 list-none">${listHtml}</ol>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 function filterAgenda(type) {
   currentAgendaFilter = type;
   document.querySelectorAll(".agenda-filter-btn").forEach((btn) => {
-    btn.className = btn.dataset.filter === type ? "agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition" : "agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition";
+    btn.className =
+      btn.dataset.filter === type
+        ? "agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition"
+        : "agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition";
   });
   renderAgenda();
 }
@@ -188,8 +199,9 @@ function renderAgenda() {
   const container = document.getElementById("agenda-container");
   const today = new Date().toISOString().split("T")[0];
   const filtered = appData.agenda.filter((item) => {
-    if (currentAgendaFilter === "upcoming") return item.Tanggal >= today;
-    if (currentAgendaFilter === "past") return item.Tanggal < today;
+    const tgl = String(item.Tanggal || "");
+    if (currentAgendaFilter === "upcoming") return tgl >= today;
+    if (currentAgendaFilter === "past") return tgl < today;
     return true;
   });
 
@@ -198,9 +210,10 @@ function renderAgenda() {
     return;
   }
 
-  container.innerHTML = filtered.map((item) => {
-    const isUpcoming = item.Tanggal >= today;
-    return `
+  container.innerHTML = filtered
+    .map((item) => {
+      const isUpcoming = String(item.Tanggal || "") >= today;
+      return `
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
@@ -213,10 +226,11 @@ function renderAgenda() {
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
-// Render Tupoksi Piket (Terpisah di bagian atas Navbar Piket - Menggunakan Angka 1, 2, 3...)
+// Render Tupoksi Piket
 function renderTupoksiPiket() {
   const container = document.getElementById("tupoksi-piket-container");
   if (appData.tupoksiPiket.length === 0) {
@@ -224,16 +238,24 @@ function renderTupoksiPiket() {
     return;
   }
 
-  container.innerHTML = appData.tupoksiPiket.map((item) => {
-    const lines = String(item.IsiTupoksi).split("\n").map(l => l.trim()).filter(Boolean);
-    const listHtml = lines.map((line, idx) => `
+  container.innerHTML = appData.tupoksiPiket
+    .map((item) => {
+      const lines = String(item.IsiTupoksi || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const listHtml = lines
+        .map(
+          (line, idx) => `
       <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed py-0.5">
         <span class="text-emerald-800 font-extrabold min-w-[1.25rem]">${idx + 1}.</span>
         <span>${escapeHtml(line.replace(/^([-•*]|\d+[\.\)])\s*/, ""))}</span>
       </li>
-    `).join("");
+    `
+        )
+        .join("");
 
-    return `
+      return `
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <h4 class="font-bold text-base text-emerald-950 mb-3 flex items-center gap-2">
           <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -242,10 +264,11 @@ function renderTupoksiPiket() {
         <ol class="space-y-2 list-none">${listHtml}</ol>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
-// Render Jadwal Piket Bulanan (Maksimal 3 Bulan Terbaru dengan Penomoran Angka 1, 2, 3...)
+// Render Jadwal Piket Bulanan (Maksimal 3 Bulan Terbaru)
 function renderPiket() {
   const container = document.getElementById("piket-container");
   if (appData.piket.length === 0) {
@@ -253,36 +276,44 @@ function renderPiket() {
     return;
   }
 
-  // Ambil maksimal 3 data piket terakhir
   const latestPiket = appData.piket.slice(-3);
 
-  container.innerHTML = latestPiket.map((item) => {
-    // Format Anggota Terjadwal dengan Angka
-    const petugasList = String(item.NamaPetugas).split("\n").map(l => l.trim()).filter(Boolean);
-    const petugasHtml = petugasList.map((p, idx) => `
+  container.innerHTML = latestPiket
+    .map((item) => {
+      const petugasList = String(item.NamaPetugas || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const petugasHtml = petugasList
+        .map(
+          (p, idx) => `
       <li class="text-sm sm:text-base font-bold text-slate-900 flex items-start gap-2.5 py-1">
         <span class="text-emerald-700 font-extrabold min-w-[1.25rem]">${idx + 1}.</span>
         <span>${escapeHtml(p.replace(/^([-•*]|\d+[\.\)])\s*/, ""))}</span>
       </li>
-    `).join("");
+    `
+        )
+        .join("");
 
-    // Format Catatan Tugas Menjadi Angka
-    const catatanList = String(item.CatatanTugas || "Menjaga kebersihan dan ketertiban sekretariat.")
-      .split("\n")
-      .map(l => l.trim())
-      .filter(Boolean);
-    
-    const catatanHtml = catatanList.map((c, idx) => `
+      const catatanList = String(item.CatatanTugas || "Menjaga kebersihan dan ketertiban sekretariat.")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const catatanHtml = catatanList
+        .map(
+          (c, idx) => `
       <li class="flex items-start gap-2 text-xs sm:text-sm text-emerald-900 leading-relaxed py-0.5">
         <span class="text-emerald-800 font-bold min-w-[1.1rem]">${idx + 1}.</span>
         <span>${escapeHtml(c.replace(/^([-•*]|\d+[\.\)])\s*/, ""))}</span>
       </li>
-    `).join("");
+    `
+        )
+        .join("");
 
-    return `
+      return `
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
         <div>
-          <!-- Tulisan Bulan di Tengah (Center) -->
           <div class="flex justify-center mb-5">
             <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm tracking-wide uppercase shadow-sm">
               Periode: ${escapeHtml(item.Bulan)}
@@ -295,7 +326,6 @@ function renderPiket() {
           </div>
         </div>
 
-        <!-- Catatan Tugas Piket Berbentuk Angka -->
         <div class="bg-emerald-50/80 border border-emerald-100 p-4 rounded-xl mt-2">
           <p class="text-xs font-bold text-emerald-950 uppercase tracking-wider mb-2 flex items-center gap-1.5">
             <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -305,7 +335,8 @@ function renderPiket() {
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 // Render Panitia Kecil
@@ -316,11 +347,17 @@ function renderPanitia() {
     return;
   }
 
-  container.innerHTML = appData.panitia.map((item) => {
-    const panitiaList = String(item.DaftarPanitia).split("\n").map(l => l.trim()).filter(Boolean);
-    const panitiaHtml = panitiaList.map(p => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">${escapeHtml(p)}</span>`).join("");
+  container.innerHTML = appData.panitia
+    .map((item) => {
+      const panitiaList = String(item.DaftarPanitia || "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const panitiaHtml = panitiaList
+        .map((p) => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">${escapeHtml(p)}</span>`)
+        .join("");
 
-    return `
+      return `
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
         <div>
           <h3 class="font-bold text-lg text-slate-900 mb-2">${escapeHtml(item.NamaKegiatan)}</h3>
@@ -332,10 +369,11 @@ function renderPanitia() {
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
-// Render Monitoring (Center & Tanpa Tanggal)
+// Render Monitoring (Validasi Protokol HTTP/HTTPS)
 function renderMonitoring() {
   const container = document.getElementById("monitoring-container");
   if (appData.monitoring.length === 0) {
@@ -343,24 +381,30 @@ function renderMonitoring() {
     return;
   }
 
-  container.innerHTML = appData.monitoring.map((item) => `
-    <div class="bg-emerald-900/70 border border-emerald-800 rounded-2xl p-6 flex flex-col justify-between items-center text-center hover:border-amber-400/50 transition">
-      <div class="w-full">
-        <h3 class="font-bold text-lg text-white mb-6 leading-snug px-2">${escapeHtml(item.Kegiatan)}</h3>
+  container.innerHTML = appData.monitoring
+    .map((item) => {
+      const safeUrl = sanitizeUrl(item.Link);
+      return `
+      <div class="bg-emerald-900/70 border border-emerald-800 rounded-2xl p-6 flex flex-col justify-between items-center text-center hover:border-amber-400/50 transition">
+        <div class="w-full">
+          <h3 class="font-bold text-lg text-white mb-6 leading-snug px-2">${escapeHtml(item.Kegiatan)}</h3>
+        </div>
+        <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-sm text-center transition flex items-center justify-center gap-2 shadow-md">
+          <span>Buka Tautan Kegiatan</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
       </div>
-      <a href="${escapeHtml(item.Link)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-sm text-center transition flex items-center justify-center gap-2 shadow-md">
-        <span>Buka Tautan Kegiatan</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-      </a>
-    </div>
-  `).join("");
+    `;
+    })
+    .join("");
 }
 
-// 4. ADMIN & CRUD
+// 3. ADMIN & CRUD
 function openAdminAccess() {
   const token = sessionStorage.getItem("kmm_admin_token");
-  if (token) openAdminPanel();
-  else {
+  if (token) {
+    openAdminPanel();
+  } else {
     document.getElementById("login-error-msg").classList.add("hidden");
     document.getElementById("admin-pin-input").value = "";
     document.getElementById("admin-login-modal").classList.remove("hidden");
@@ -368,10 +412,31 @@ function openAdminAccess() {
   }
 }
 
-function closeLoginModal() { document.getElementById("admin-login-modal").classList.add("hidden"); }
-function openAdminPanel() { closeLoginModal(); document.getElementById("admin-panel-modal").classList.remove("hidden"); switchAdminTab("Pengurus"); }
-function closeAdminPanel() { document.getElementById("admin-panel-modal").classList.add("hidden"); }
-function logoutAdmin() { sessionStorage.removeItem("kmm_admin_token"); closeAdminPanel(); alert("Sesi Admin diakhiri."); }
+function closeLoginModal() {
+  document.getElementById("admin-login-modal").classList.add("hidden");
+}
+
+function openAdminPanel() {
+  closeLoginModal();
+  document.getElementById("admin-panel-modal").classList.remove("hidden");
+  switchAdminTab("Pengurus");
+}
+
+function closeAdminPanel() {
+  document.getElementById("admin-panel-modal").classList.add("hidden");
+}
+
+function logoutAdmin() {
+  sessionStorage.removeItem("kmm_admin_token");
+  closeAdminPanel();
+  alert("Sesi Admin diakhiri.");
+}
+
+function handleUnauthorizedSession() {
+  sessionStorage.removeItem("kmm_admin_token");
+  closeAdminPanel();
+  openAdminAccess();
+}
 
 document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -386,7 +451,8 @@ document.getElementById("admin-login-form").addEventListener("submit", async (e)
   try {
     const response = await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ api_key: API_KEY, action: "login", pin: pinInput })
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "login", pin: pinInput })
     });
     const res = await response.json();
     if (res.status === "success" && res.token) {
@@ -445,7 +511,10 @@ const adminFieldConfigs = {
 function switchAdminTab(tabName) {
   currentAdminTab = tabName;
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-    btn.className = btn.dataset.tab === tabName ? "admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap" : "admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
+    btn.className =
+      btn.dataset.tab === tabName
+        ? "admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap"
+        : "admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap";
   });
   resetAdminForm();
   renderAdminDataList();
@@ -456,28 +525,32 @@ function resetAdminForm() {
   document.getElementById("admin-form-title").textContent = `Tambah Data ${currentAdminTab}`;
   document.getElementById("btn-cancel-edit").classList.add("hidden");
   const container = document.getElementById("dynamic-form-fields");
-  
-  container.innerHTML = adminFieldConfigs[currentAdminTab].map((f) => {
-    if (f.isPanitiaField) {
-      return `
+
+  container.innerHTML = adminFieldConfigs[currentAdminTab]
+    .map((f) => {
+      if (f.isPanitiaField) {
+        return `
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label>
           <div class="mb-2 flex flex-wrap gap-1">
             <span class="text-[11px] text-slate-500">Pilih cepat dari data pengurus:</span>
             <select id="quick-pengurus-select" onchange="appendPengurusToPanitia(this)" class="w-full text-xs px-2 py-1.5 rounded border border-slate-300 bg-white">
               <option value="">-- Tarik Nama dari Struktur Pengurus --</option>
-              ${appData.pengurus.map(p => `<option value="${escapeHtml(p.Nama)} - ${escapeHtml(p.Dapukan)}">${escapeHtml(p.Nama)} (${escapeHtml(p.Dapukan)})</option>`).join("")}
+              ${appData.pengurus
+                .map((p) => `<option value="${escapeHtml(p.Nama)} - ${escapeHtml(p.Dapukan)}">${escapeHtml(p.Nama)} (${escapeHtml(p.Dapukan)})</option>`)
+                .join("")}
             </select>
           </div>
           <textarea id="field-${f.name}" rows="5" ${f.required ? "required" : ""} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-700 outline-none"></textarea>
         </div>
       `;
-    }
-    if (f.type === "textarea") {
-      return `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label><textarea id="field-${f.name}" rows="5" ${f.required ? "required" : ""} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-700 outline-none"></textarea></div>`;
-    }
-    return `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label><input type="${f.type}" id="field-${f.name}" ${f.required ? "required" : ""} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-700 outline-none" /></div>`;
-  }).join("");
+      }
+      if (f.type === "textarea") {
+        return `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label><textarea id="field-${f.name}" rows="5" ${f.required ? "required" : ""} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-700 outline-none"></textarea></div>`;
+      }
+      return `<div><label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label><input type="${f.type}" id="field-${f.name}" ${f.required ? "required" : ""} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-700 outline-none" /></div>`;
+    })
+    .join("");
 }
 
 function appendPengurusToPanitia(selectEl) {
@@ -485,7 +558,7 @@ function appendPengurusToPanitia(selectEl) {
   if (!val) return;
   const textarea = document.getElementById("field-DaftarPanitia");
   if (textarea) {
-    textarea.value = textarea.value ? textarea.value + "\n" + val : val;
+    textarea.value = textarea.value ? `${textarea.value}\n${val}` : val;
   }
   selectEl.value = "";
 }
@@ -501,23 +574,44 @@ function renderAdminDataList() {
     return;
   }
 
-  listEl.innerHTML = items.map((item) => {
-    const title = item.Nama || item.Dapukan || item.Kegiatan || item.Bulan || item.NamaKegiatan || item.JudulBagian || "Item";
-    const subtitle = item.Nama ? `${item.Dapukan} • ${item.Desa}` : (item.NamaPetugas || item.DaftarPanitia || item.IsiTupoksi || item.Link || "");
-    return `
+  listEl.innerHTML = items
+    .map((item) => {
+      const title = item.Nama || item.Dapukan || item.Kegiatan || item.Bulan || item.NamaKegiatan || item.JudulBagian || "Item";
+      const subtitle = item.Nama ? `${item.Dapukan || ""} • ${item.Desa || ""}` : item.NamaPetugas || item.DaftarPanitia || item.IsiTupoksi || item.Link || "";
+      const safeId = escapeHtml(item.ID);
+      return `
       <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
-        <div class="min-w-0"><p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(title)}</p><p class="text-xs text-slate-500 truncate">${escapeHtml(subtitle)}</p></div>
+        <div class="min-w-0">
+          <p class="font-bold text-sm text-slate-900 truncate">${escapeHtml(title)}</p>
+          <p class="text-xs text-slate-500 truncate">${escapeHtml(subtitle)}</p>
+        </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick='editAdminRecord(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">Edit</button>
-          <button onclick="deleteAdminRecord('${item.ID}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-semibold">Hapus</button>
+          <button type="button" data-action="edit" data-id="${safeId}" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">Edit</button>
+          <button type="button" data-action="delete" data-id="${safeId}" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-semibold">Hapus</button>
         </div>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
+document.getElementById("admin-data-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+  const key = currentAdminTab.toLowerCase();
+  const item = (appData[key] || []).find((x) => String(x.ID) === String(id));
+
+  if (action === "edit" && item) {
+    editAdminRecord(item);
+  } else if (action === "delete" && id) {
+    deleteAdminRecord(id);
+  }
+});
+
 function editAdminRecord(item) {
-  document.getElementById("edit-record-id").value = item.ID;
+  document.getElementById("edit-record-id").value = item.ID || "";
   document.getElementById("admin-form-title").textContent = `Edit Data ${currentAdminTab}`;
   document.getElementById("btn-cancel-edit").classList.remove("hidden");
   adminFieldConfigs[currentAdminTab].forEach((f) => {
@@ -529,7 +623,10 @@ function editAdminRecord(item) {
 document.getElementById("admin-crud-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const token = sessionStorage.getItem("kmm_admin_token");
-  if (!token) return alert("Sesi habis.");
+  if (!token) {
+    handleUnauthorizedSession();
+    return;
+  }
 
   const editId = document.getElementById("edit-record-id").value;
   const action = editId ? "update" : "create";
@@ -539,6 +636,15 @@ document.getElementById("admin-crud-form").addEventListener("submit", async (e) 
     if (el) record[f.name] = el.value;
   });
 
+  if (currentAdminTab === "Monitoring" && record.Link) {
+    const validLink = sanitizeUrl(record.Link, "");
+    if (!validLink) {
+      alert("URL Monitoring harus menggunakan awalan http:// atau https://.");
+      return;
+    }
+    record.Link = validLink;
+  }
+
   const btn = document.getElementById("btn-save-crud");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
@@ -546,14 +652,25 @@ document.getElementById("admin-crud-form").addEventListener("submit", async (e) 
   try {
     const response = await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ api_key: API_KEY, token: token, action: action, sheet: currentAdminTab, id: editId, record: record })
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: token,
+        action: action,
+        sheet: currentAdminTab,
+        id: editId,
+        record: record
+      })
     });
     const res = await response.json();
     if (res.status === "success") {
       resetAdminForm();
       await fetchAllData();
       alert(res.message);
-    } else alert("Gagal: " + res.message);
+    } else if (res.code === "UNAUTHORIZED") {
+      handleUnauthorizedSession();
+    } else {
+      alert("Gagal: " + (res.message || "Operasi gagal."));
+    }
   } catch (err) {
     alert("Kesalahan jaringan.");
   } finally {
@@ -565,25 +682,66 @@ document.getElementById("admin-crud-form").addEventListener("submit", async (e) 
 async function deleteAdminRecord(id) {
   if (!confirm("Hapus data ini?")) return;
   const token = sessionStorage.getItem("kmm_admin_token");
+  if (!token) {
+    handleUnauthorizedSession();
+    return;
+  }
+
   try {
     const response = await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ api_key: API_KEY, token: token, action: "delete", sheet: currentAdminTab, id: id })
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: token,
+        action: "delete",
+        sheet: currentAdminTab,
+        id: id
+      })
     });
     const res = await response.json();
-    if (res.status === "success") await fetchAllData();
-    else alert("Gagal: " + res.message);
+    if (res.status === "success") {
+      await fetchAllData();
+    } else if (res.code === "UNAUTHORIZED") {
+      handleUnauthorizedSession();
+    } else {
+      alert("Gagal: " + (res.message || "Gagal menghapus data."));
+    }
   } catch (err) {
     alert("Kesalahan jaringan.");
   }
 }
 
-document.getElementById("mobile-menu-btn").addEventListener("click", () => document.getElementById("mobile-menu").classList.toggle("hidden"));
-document.querySelectorAll(".mobile-nav-link").forEach((l) => l.addEventListener("click", () => document.getElementById("mobile-menu").classList.add("hidden")));
+document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+  document.getElementById("mobile-menu").classList.toggle("hidden");
+});
+
+document.querySelectorAll(".mobile-nav-link").forEach((l) => {
+  l.addEventListener("click", () => {
+    document.getElementById("mobile-menu").classList.add("hidden");
+  });
+});
+
+function sanitizeUrl(rawUrl, fallback = "#") {
+  if (!rawUrl) return fallback;
+  try {
+    const parsed = new URL(String(rawUrl).trim());
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch (_) {
+    // URL tidak valid
+  }
+  return fallback;
+}
 
 function escapeHtml(text) {
   if (text === null || text === undefined) return "";
-  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 function formatTanggalIndo(dateStr) {
@@ -591,7 +749,9 @@ function formatTanggalIndo(dateStr) {
   const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   const parts = String(dateStr).split("-");
   if (parts.length !== 3) return dateStr;
-  return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+  const monthIdx = parseInt(parts[1], 10) - 1;
+  if (monthIdx < 0 || monthIdx > 11) return dateStr;
+  return `${parts[2]} ${months[monthIdx]} ${parts[0]}`;
 }
 
 window.addEventListener("DOMContentLoaded", fetchAllData);
