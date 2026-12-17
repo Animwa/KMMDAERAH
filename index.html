@@ -2,12 +2,20 @@
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KMM Daerah</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#153f63" />
+  <meta name="description" content="Pusat informasi dan koordinasi KMM Daerah Karanganyar Barat." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KMM Kra. Barat" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KMM Daerah Karanganyar Barat</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="logokmm.jpeg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
   <script>
     tailwind.config = {
       theme: {
@@ -15,9 +23,18 @@
           fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
           colors: {
             emerald: {
-              850: '#064e3b',
-              900: '#022c22',
-              950: '#011c16'
+              50: '#eff6fb',
+              100: '#dceaf5',
+              200: '#c3d9e9',
+              300: '#a8c6df',
+              400: '#6b9dc0',
+              500: '#367aa7',
+              600: '#25658f',
+              700: '#1d557e',
+              800: '#194b71',
+              850: '#1b4e73',
+              900: '#153f63',
+              950: '#0e2d49'
             },
             gold: {
               400: '#fbbf24',
@@ -31,22 +48,23 @@
   </script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-800 selection:text-white">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
   <div id="main-wrapper" class="transition-all duration-300">
     <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-emerald-900/95 backdrop-blur-md border-b border-emerald-800 text-white shadow-lg">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 md:h-20">
-          <div id="secret-admin-trigger" class="flex items-center gap-3.5 cursor-pointer group">
+          <button id="secret-admin-trigger" type="button" aria-label="Buka akses admin dengan mengetuk logo lima kali" class="flex items-center gap-3.5 cursor-pointer group">
             <img src="logokmm.jpeg" alt="Logo KMM" class="w-11 h-11 md:w-12 md:h-12 object-contain drop-shadow-md group-hover:scale-105 transition-transform" />
             <div>
               <span class="font-bold text-lg md:text-xl tracking-tight block leading-none">KMM DAERAH</span>
               <span class="text-[11px] text-emerald-300 font-medium tracking-wider uppercase">Karanganyar barat</span>
-            </div>
+            </button>
           </div>
 
           <!-- Desktop Menu -->
-          <nav class="hidden xl:flex items-center space-x-1">
+          <nav class="hidden lg:flex items-center space-x-1">
             <a href="#beranda" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-emerald-800 hover:text-amber-300 transition">Beranda</a>
             <a href="#pengurus" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-emerald-800 hover:text-amber-300 transition">Struktur</a>
             <a href="#tupoksi" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-emerald-800 hover:text-amber-300 transition">Tupoksi</a>
@@ -57,8 +75,8 @@
           </nav>
 
           <!-- Mobile Hamburger -->
-          <div class="xl:hidden">
-            <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800 focus:outline-none">
+          <div class="lg:hidden">
+            <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" aria-controls="mobile-menu" aria-expanded="false" class="p-2 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-800 focus:outline-none">
               <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
@@ -68,7 +86,7 @@
       </div>
 
       <!-- Mobile Dropdown -->
-      <div id="mobile-menu" class="hidden xl:hidden bg-emerald-950 border-t border-emerald-800 px-4 pt-2 pb-4 space-y-1">
+      <div id="mobile-menu" class="hidden lg:hidden bg-emerald-950 border-t border-emerald-800 px-4 pt-2 pb-4 space-y-1">
         <a href="#beranda" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium hover:bg-emerald-800">Beranda</a>
         <a href="#pengurus" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium hover:bg-emerald-800">Struktur Pengurus</a>
         <a href="#tupoksi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium hover:bg-emerald-800">Tupoksi Pengurus</a>
@@ -79,6 +97,7 @@
       </div>
     </header>
 
+    <main id="main-content">
     <!-- 1. BERANDA -->
     <section id="beranda" class="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-850 text-white py-16 md:py-24 overflow-hidden">
       <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fbbf24_1px,transparent_1px)] [background-size:24px_24px]"></div>
@@ -104,6 +123,10 @@
                 Cek Jadwal Piket
               </a>
             </div>
+            <p id="connection-status" class="connection-status" role="status" aria-live="polite">
+              <span class="connection-indicator" aria-hidden="true"></span>
+              <span id="connection-status-text">Memuat data publik...</span>
+            </p>
           </div>
 
           <!-- Statistik -->
@@ -111,7 +134,7 @@
             <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-2xl space-y-6">
               <div class="flex items-center justify-between border-b border-white/10 pb-4">
                 <h2 class="font-bold text-lg text-amber-300">Ringkasan Data Aktif</h2>
-                <button type="button" onclick="fetchAllData()" title="Muat Ulang" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-emerald-100 transition flex items-center gap-1.5">
+                <button id="btn-refresh-data" type="button" onclick="fetchAllData({ announce: true })" title="Muat Ulang" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-emerald-100 transition flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   Refresh
                 </button>
@@ -155,27 +178,28 @@
           <p class="text-slate-600 text-sm mt-1">Daftar pengurus berdasarkan dapukan serta asal desa dan kelompok.</p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-          <input type="text" id="search-pengurus" placeholder="Cari nama atau dapukan..." class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none bg-white w-full sm:w-64" />
-          <select id="filter-desa" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none bg-white">
+          <input type="search" id="search-pengurus" aria-label="Cari pengurus berdasarkan nama, dapukan, desa, atau kelompok" placeholder="Cari nama atau dapukan..." class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none bg-white w-full sm:w-64" />
+          <select id="filter-desa" aria-label="Filter pengurus berdasarkan desa" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none bg-white">
             <option value="">Semua Desa</option>
           </select>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="pengurus-table-wrap bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <caption class="sr-only">Daftar pengurus KMM Daerah Karanganyar Barat</caption>
             <thead>
               <tr class="bg-emerald-900 text-white text-xs uppercase tracking-wider">
-                <th class="py-4 px-6 font-semibold">No</th>
-                <th class="py-4 px-6 font-semibold">Nama Lengkap</th>
-                <th class="py-4 px-6 font-semibold">Dapukan (Jabatan)</th>
-                <th class="py-4 px-6 font-semibold">Desa</th>
-                <th class="py-4 px-6 font-semibold">Kelompok</th>
+                <th scope="col" class="py-4 px-6 font-semibold">No</th>
+                <th scope="col" class="py-4 px-6 font-semibold">Nama Lengkap</th>
+                <th scope="col" class="py-4 px-6 font-semibold">Dapukan (Jabatan)</th>
+                <th scope="col" class="py-4 px-6 font-semibold">Desa</th>
+                <th scope="col" class="py-4 px-6 font-semibold">Kelompok</th>
               </tr>
             </thead>
-            <tbody id="table-pengurus-body" class="divide-y divide-slate-100 text-sm">
-              <tr><td colspan="5" class="py-10 text-center text-slate-400">Memuat data pengurus...</td></tr>
+            <tbody id="table-pengurus-body" class="divide-y divide-slate-100 text-sm" aria-busy="true">
+              <tr><td colspan="5" class="py-10 text-center text-slate-400"><span class="loading-skeleton">Memuat data pengurus...</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -205,9 +229,9 @@
           <p class="text-slate-600 text-sm mt-1">Kalender kegiatan rutin maupun insidental KMM Daerah.</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="filterAgenda('all')" class="agenda-filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition" data-filter="all">Semua</button>
-          <button type="button" onclick="filterAgenda('upcoming')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="upcoming">Mendatang</button>
-          <button type="button" onclick="filterAgenda('past')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="past">Selesai</button>
+          <button type="button" onclick="filterAgenda('all')" class="agenda-filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition" data-filter="all" aria-pressed="true">Semua</button>
+          <button type="button" onclick="filterAgenda('upcoming')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="upcoming" aria-pressed="false">Mendatang</button>
+          <button type="button" onclick="filterAgenda('past')" class="agenda-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition" data-filter="past" aria-pressed="false">Selesai</button>
         </div>
       </div>
       <div id="agenda-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -272,6 +296,7 @@
         </div>
       </div>
     </section>
+    </main>
 
     <!-- FOOTER -->
     <footer class="bg-emerald-950 border-t border-emerald-900 text-emerald-300/80 py-8 text-center text-xs">
@@ -283,7 +308,7 @@
   </div>
 
   <!-- MODAL LOGIN ADMIN -->
-  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 relative">
       <button type="button" onclick="closeLoginModal()" aria-label="Tutup modal login" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -291,12 +316,12 @@
       <div class="w-12 h-12 rounded-xl bg-emerald-900 text-amber-400 flex items-center justify-center mb-4">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
       </div>
-      <h3 class="text-lg font-bold text-slate-900">Otentikasi Pengurus Admin</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan PIN Admin yang terdaftar pada sistem Spreadsheet.</p>
+      <h3 id="admin-login-title" class="text-lg font-bold text-slate-900">Otentikasi Pengurus Admin</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan PIN Admin yang dikelola aman melalui Apps Script.</p>
 
       <form id="admin-login-form" class="space-y-4">
         <div>
-          <input type="password" id="admin-pin-input" required placeholder="PIN Admin..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center tracking-widest font-bold text-lg focus:ring-2 focus:ring-emerald-700 outline-none" />
+          <input type="password" id="admin-pin-input" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="PIN Admin..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center tracking-widest font-bold text-lg focus:ring-2 focus:ring-emerald-700 outline-none" />
         </div>
         <p id="login-error-msg" class="hidden text-xs text-red-600 font-medium text-center"></p>
         <button type="submit" id="btn-submit-login" class="w-full py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-semibold text-sm transition">
@@ -307,12 +332,12 @@
   </div>
 
   <!-- PANEL CRUD ADMIN -->
-  <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-6">
+  <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="admin-panel-title">
     <div class="bg-white rounded-2xl max-w-5xl mx-auto my-4 shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <span class="px-2.5 py-1 rounded bg-amber-400 text-emerald-950 font-extrabold text-xs">ADMIN MODE</span>
-          <h3 class="font-bold text-base sm:text-lg">Manajemen Data KMM Daerah</h3>
+          <h3 id="admin-panel-title" tabindex="-1" class="font-bold text-base sm:text-lg">Manajemen Data KMM Daerah</h3>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition">Keluar</button>
@@ -323,18 +348,22 @@
       </div>
 
       <!-- Tab CRUD -->
-      <div class="border-b border-slate-200 bg-slate-50 px-6 flex overflow-x-auto gap-4">
-        <button type="button" onclick="switchAdminTab('Pengurus')" class="admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap" data-tab="Pengurus">Pengurus</button>
-        <button type="button" onclick="switchAdminTab('Tupoksi')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Tupoksi">Tupoksi</button>
-        <button type="button" onclick="switchAdminTab('Agenda')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Agenda">Agenda</button>
-        <button type="button" onclick="switchAdminTab('Piket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Piket">Jadwal Bulanan</button>
-        <button type="button" onclick="switchAdminTab('TupoksiPiket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="TupoksiPiket">Tupoksi Piket</button>
-        <button type="button" onclick="switchAdminTab('Panitia')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Panitia">Panitia Kecil</button>
-        <button type="button" onclick="switchAdminTab('Monitoring')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Monitoring">Monitoring</button>
+      <div class="border-b border-slate-200 bg-slate-50 px-6 flex overflow-x-auto gap-4" role="tablist" aria-label="Pilih data yang dikelola">
+        <button type="button" onclick="switchAdminTab('Pengurus')" class="admin-tab-btn py-3.5 text-sm font-bold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap" data-tab="Pengurus" role="tab" aria-selected="true">Pengurus</button>
+        <button type="button" onclick="switchAdminTab('Tupoksi')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Tupoksi" role="tab" aria-selected="false">Tupoksi</button>
+        <button type="button" onclick="switchAdminTab('Agenda')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Agenda" role="tab" aria-selected="false">Agenda</button>
+        <button type="button" onclick="switchAdminTab('Piket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Piket" role="tab" aria-selected="false">Jadwal Bulanan</button>
+        <button type="button" onclick="switchAdminTab('TupoksiPiket')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="TupoksiPiket" role="tab" aria-selected="false">Tupoksi Piket</button>
+        <button type="button" onclick="switchAdminTab('Panitia')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Panitia" role="tab" aria-selected="false">Panitia Kecil</button>
+        <button type="button" onclick="switchAdminTab('Monitoring')" class="admin-tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap" data-tab="Monitoring" role="tab" aria-selected="false">Monitoring</button>
       </div>
 
-      <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 h-fit">
+      <div class="admin-mobile-nav" role="tablist" aria-label="Panel admin">
+        <button type="button" id="admin-mobile-tab-form" class="admin-mobile-tab active" data-admin-view="form" role="tab" aria-controls="admin-form-panel" aria-selected="true">Form Input</button>
+        <button type="button" id="admin-mobile-tab-list" class="admin-mobile-tab" data-admin-view="list" role="tab" aria-controls="admin-list-panel" aria-selected="false">Daftar Data</button>
+      </div>
+      <div id="admin-panel-content" class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="admin-form-panel" class="admin-form-panel lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 h-fit" role="tabpanel" aria-labelledby="admin-mobile-tab-form">
           <div class="flex items-center justify-between mb-4">
             <h4 id="admin-form-title" class="font-bold text-slate-800 text-sm">Tambah Data Baru</h4>
             <button type="button" id="btn-cancel-edit" onclick="resetAdminForm()" class="hidden text-xs text-red-600 hover:underline">Batal Edit</button>
@@ -348,13 +377,37 @@
           </form>
         </div>
 
-        <div class="lg:col-span-7">
+        <div id="admin-list-panel" class="admin-list-panel lg:col-span-7" role="tabpanel" aria-labelledby="admin-mobile-tab-list">
           <h4 class="font-bold text-slate-800 text-sm mb-3">Daftar Data (<span id="admin-list-count">0</span>)</h4>
           <div id="admin-data-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
   </div>
+
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-card">
+      <h2 id="confirm-title">Konfirmasi tindakan</h2>
+      <p id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button type="button" id="confirm-cancel" class="confirm-cancel">Batal</button>
+        <button type="button" id="confirm-accept" class="confirm-accept">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <aside id="pwa-install-banner" class="pwa-install-banner hidden" aria-label="Instal aplikasi KMM">
+    <div>
+      <strong>Pasang KMM Kra. Barat</strong>
+      <p id="pwa-install-help">Akses informasi KMM lebih cepat dari perangkat Anda.</p>
+      <p id="ios-install-help" class="hidden">Di Safari: tekan Bagikan, lalu pilih “Tambahkan ke Layar Utama”.</p>
+    </div>
+    <div class="install-actions">
+      <button type="button" id="btn-install-app" class="install-button">Instal</button>
+      <button type="button" id="btn-ios-install-help" class="ios-help-button hidden">Cara instal</button>
+      <button type="button" id="btn-dismiss-install" class="dismiss-install" aria-label="Tutup info instalasi">×</button>
+    </div>
+  </aside>
 
   <script src="app.js"></script>
 </body>
